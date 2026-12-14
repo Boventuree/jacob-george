@@ -428,7 +428,7 @@ ${formShell('contact','Website message','contact@jacobandgeorge.com',
 </div></div></section>` });
 
 /* ================= 404 ================= */
-page({ path: '404.html', root: '/', title: 'Page not found · Jacob & George', active: '', desc: 'Page not found.',
+page({ path: '404.html', root: process.env.BASE_PATH || '/', title: 'Page not found · Jacob & George', active: '', desc: 'Page not found.',
   body: (r) => `<section class="section notfound"><div class="wrap"><p class="serial">Error Nº 404</p><h1 class="display h1" style="margin:20px 0">Not on <em class="ital">our books.</em></h1><p class="lede" style="margin-inline:auto">That page has moved or never existed. Try the home page or the Knowledge Bank.</p><p class="hero-actions" style="justify-content:center"><a class="btn btn-solid" href="${r}index.html">Home</a><a class="btn" href="${r}knowledge-bank.html">Knowledge Bank</a></p></div></section>` });
 
 /* ---------- Favicon + redirects for old URLs ---------- */
