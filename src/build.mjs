@@ -279,9 +279,19 @@ page({ path: 'team.html', title: 'Our team · Jacob & George', active: 'firm',
   desc: 'Partners and professionals at Jacob & George, Chartered Accountants, Kannur.',
   body: (r) => `${pageHero(r,{crumbs:[['Firm','about.html'],['Team']],title:'The people who <em class="ital">sign off.</em>',lede:'Partners, Chartered Accountants, a Company Secretary and advisers who stand behind every report we issue.'})}
 <section class="on-paper section"><div class="wrap">
-<ol class="signatories" role="list">${D.team.map(([n,q,role])=>`<li><span class="nm">${esc(n)}</span><span class="q">${esc(q)}</span><span class="rl">${esc(role)}</span>${role==='Founder partner'?brandMark.replace('class="brand-mark"','class="mark"'):'<span></span>'}</li>`).join('')}</ol>
-<p class="note" style="margin-top:48px">${I.info}<span>FCA: Fellow Chartered Accountant · ACA: Associate Chartered Accountant · DISA: Diploma in Information Systems Audit (ICAI) · FCS: Fellow Company Secretary.</span></p>
+<ol class="portraits" role="list">${D.team.map((t,i)=>`<li class="portrait${i<2?' founder':''}" data-reveal><a href="${r}team/${t.slug}.html"><div class="plate"><img src="${r}assets/img/team/${t.img}" alt="Portrait of ${esc(t.name)}" loading="${i<4?'eager':'lazy'}" width="350" height="500"></div><div class="cap"><span class="serial">Nº ${pad(i+1)}</span><h2 class="nm">${esc(t.name)}</h2><span class="q">${esc(t.q)}</span>${t.role?`<span class="rl">${esc(t.role)}</span>`:''}${i<2?`<span class="since">${esc(t.since)}</span>`:''}</div></a></li>`).join('')}</ol>
+<p class="note" style="margin-top:56px">${I.info}<span>FCA: Fellow Chartered Accountant · ACA: Associate Chartered Accountant · DISA: Diploma in Information Systems Audit (ICAI) · FCS: Fellow Company Secretary.</span></p>
 </div></section>${ctaBand(r)}` });
+
+D.team.forEach((t, i) => { const prev = D.team[(i + D.team.length - 1) % D.team.length], next = D.team[(i + 1) % D.team.length];
+  page({ path: `team/${t.slug}.html`, title: `${t.name} · Jacob & George`, active: 'firm', desc: t.bio[0],
+  body: (r) => `${pageHero(r,{crumbs:[['Firm','about.html'],['Team','team.html'],[t.name]],title:esc(t.name),serial:`Signatory Nº ${pad(i+1)} of ${D.team.length}`,lede:`<span class="num">${esc(t.q)}</span>${t.role?` · ${esc(t.role)}`:''}`})}
+<section class="on-paper section"><div class="wrap split profile">
+<div class="main"><div class="prose">${t.bio.map((p,j)=>`<p${j===0?' class="lede"':''}>${esc(p)}</p>`).join('')}</div>
+<dl class="contact-rows"><div><dt>Direct line</dt><dd><a class="link num" href="tel:${t.tel}">${t.tel.replace(/^\+91(\d{5})(\d{5})$/,'+91 $1 $2')}</a></dd></div><div><dt>E-mail</dt><dd><a class="link" href="mailto:${t.mail}">${esc(t.mail)}</a></dd></div><div><dt>Record</dt><dd>${esc(t.since)}</dd></div></dl>
+<nav class="pager" aria-label="More of the team"><a href="${r}team/${prev.slug}.html"><small>Previous</small>${esc(prev.name)}</a><a href="${r}team.html" class="all">All ${D.team.length}</a><a href="${r}team/${next.slug}.html"><small>Next</small>${esc(next.name)}</a></nav></div>
+<aside class="side"><figure><div class="plate plate-frame" style="aspect-ratio:7/10"><img src="${r}assets/img/team/${t.img}" alt="Portrait of ${esc(t.name)}" width="350" height="500"></div><figcaption>${esc(t.name)}, ${esc(t.q)}</figcaption></figure></aside>
+</div></section>${ctaBand(r)}` }); });
 
 /* ================= STUDENTS ================= */
 page({ path: 'students.html', title: 'Students · Jacob & George', active: 'firm',
@@ -439,11 +449,12 @@ const redirects = [
 ];
 const oldCalc = { 'Gst_mrp_calculator/Gst_mrp_calculator':'gst-mrp','Gst_rate_calculator/Gst_rate_calculator':'gst-rate','GST_CALCULATOR/GST_CALCULATOR':'gst','Tax_Calculator/cal_Income_Tax':'income-tax','TDS_Calculator/TDSCalculator2026':'tds','Calculate_Net_Profit/Calculate_Net_Profit':'net-profit','Calculate_Net_Worth/Calculate_Net_Worth':'net-worth','Calculate_Effective_Capital/Calculate_Effective_Capital':'effective-capital','HRA/HRA':'hra','NSC/Cal_NSC':'nsc','EMI/EMI':'emi','Auto_Loan_Calculator/AutoLoan':'auto-loan','Home_Loan_Calculator/HomeLoanCalculator':'home-loan','Get_No._Of_Instalment/Get_No_Of_Instalment':'instalments','RERA_Calculator/Developers_Calculator/RERADEVELOPER':'rera-developer','RERA_Calculator/HomeBuyerDelayIntrest_Calculator/HomeBuyerDelayIntrest':'rera-delay-interest','RERA_Calculator/HomeBuyerRefund/HomeBuyerRefund':'rera-refund' };
 Object.entries(oldCalc).forEach(([a, b]) => redirects.push([`/resources/Calculators/${a}.aspx`, `/calculators/${b}.html`]));
+D.team.forEach((t) => redirects.push([`/resource/${t.old}.aspx`, `/team/${t.slug}.html`]));
 redirects.push(['/newthemebulletin.aspx', '/updates.html'], ['/image/Budget_Amendments_2025.pdf', '/assets/Budget_Amendments_2025.pdf']);
 writeFileSync(join(OUT, '_redirects'), redirects.map(([a,b])=>`${a}  ${b}  301`).join('\n') + '\n');
 // Sitemap + robots (set SITE_URL when the domain is final)
 const SITE = process.env.SITE_URL || 'https://jacobandgeorge.com';
-const pages = ['', 'about.html','team.html','students.html','services.html',...D.services.map(s=>`services/${s.slug}.html`),'due-dates.html','updates.html','knowledge-bank.html',...libKeys.map(k=>`library/${k}.html`),...D.calculators.map(c=>`calculators/${c.slug}.html`),'query.html','careers.html','contact.html'];
+const pages = ['', 'about.html','team.html',...D.team.map(t=>`team/${t.slug}.html`),'students.html','services.html',...D.services.map(s=>`services/${s.slug}.html`),'due-dates.html','updates.html','knowledge-bank.html',...libKeys.map(k=>`library/${k}.html`),...D.calculators.map(c=>`calculators/${c.slug}.html`),'query.html','careers.html','contact.html'];
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p=>`  <url><loc>${SITE}/${p}</loc></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log('Built', OUT);
