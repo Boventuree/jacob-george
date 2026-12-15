@@ -3,8 +3,13 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from './data.mjs';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
+// Content hash per asset, appended as ?v= so browsers fetch the new file after each update.
+const V = (f) => createHash('sha1').update(readFileSync(join(OUT, f))).digest('hex').slice(0, 8);
+const VER = { css: V('assets/css/site.css'), js: V('assets/js/site.js'), calc: V('assets/js/calculators.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = (n) => String(n).padStart(2, '0');
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -113,7 +118,7 @@ ${path==='index.html'||path==='contact.html'?`<script type="application/ld+json"
 <link rel="preload" href="${r}assets/fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${path==='index.html'?`<link rel="preload" href="${r}assets/fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>`:''}
-<link rel="stylesheet" href="${r}assets/css/site.css">
+<link rel="stylesheet" href="${r}assets/css/site.css?v=${VER.css}">
 ${extraHead}</head>
 <body>
 ${header(r, active)}
@@ -121,7 +126,7 @@ ${header(r, active)}
 ${body(r)}
 </main>
 ${footer(r)}
-<script src="${r}assets/js/site.js" defer></script>
+<script src="${r}assets/js/site.js?v=${VER.js}" defer></script>
 ${extraScripts}</body>
 </html>
 `;
@@ -380,7 +385,7 @@ libKeys.forEach((k, ki) => { const L = D.library[k]; page({ path: `library/${k}.
 /* ================= CALCULATOR PAGES ================= */
 D.calculators.forEach((c, i) => page({ path: `calculators/${c.slug}.html`, title: `${c.name} · Knowledge Bank · Jacob & George`, active: 'kb', desc: c.blurb,
   extraHead: `<link rel="stylesheet" href="../assets/css/calculators.css">\n`,
-  extraScripts: `<script src="../assets/js/calculators.js" defer></script>\n`,
+  extraScripts: `<script src="../assets/js/calculators.js?v=${VER.calc}" defer></script>\n`,
   body: (r) => `${pageHero(r,{crumbs:[['Knowledge Bank','knowledge-bank.html'],['Calculators','knowledge-bank.html#calculators'],[c.name]],title:esc(c.name),serial:`Calculator Nº ${pad(i+1)} of ${D.calculators.length} · ${c.group}`,lede:esc(c.blurb)})}
 <section class="on-paper section"><div class="wrap">
 <div class="calc-app" data-calc="${c.slug}"><noscript><p class="note">This calculator needs JavaScript. Please enable it, or <a class="link" href="${r}query.html">send us a query</a>.</p></noscript></div>
